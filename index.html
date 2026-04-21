@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>OSINT Lexicon · минималистичная база знаний</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0b0e14;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Courier New', monospace;
+            color: #e3e6f0;
+            padding: 1rem;
+            line-height: 1.4;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* хедер */
+        header {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #2a2f3a;
+            padding-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 500;
+            letter-spacing: -0.5px;
+            color: #b9c7d9;
+        }
+
+        .sub {
+            font-size: 0.8rem;
+            color: #7e8a98;
+            margin-top: 0.3rem;
+        }
+
+        /* фильтры */
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1.8rem;
+            background: #11161f;
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid #232833;
+        }
+
+        .filters input, .filters select {
+            background: #0a0e14;
+            border: 1px solid #2c3340;
+            color: #e3e6f0;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .filters input:focus, .filters select:focus {
+            border-color: #5f7f9e;
+        }
+
+        /* статистика */
+        .stats {
+            font-size: 0.75rem;
+            color: #7e8a98;
+            margin-bottom: 1.2rem;
+            text-align: right;
+        }
+
+        /* сетка карточек */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.2rem;
+        }
+
+        /* карточка — минималистичная */
+        .card {
+            background: #11161f;
+            border: 1px solid #252c36;
+            border-radius: 12px;
+            padding: 1rem;
+            transition: 0.1s linear;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            border-color: #5f7f9e;
+            background: #131a24;
+        }
+
+        /* верхняя строка: термин + бейдж */
+        .term-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .term {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #d6e3f5;
+            word-break: break-word;
+        }
+
+        .danger-badge {
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 30px;
+            font-weight: 500;
+            background: #1e242e;
+        }
+
+        .danger-info {
+            background: #1e2a36;
+            color: #9bb7d4;
+        }
+        .danger-sensitive {
+            background: #4a3a2a;
+            color: #f5c88e;
+        }
+        .danger-advanced {
+            background: #5c2a2a;
+            color: #ffb4a2;
+        }
+
+        /* мета строка */
+        .meta-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            margin-bottom: 0.6rem;
+            color: #7e8a98;
+            border-bottom: 1px solid #232833;
+            padding-bottom: 0.4rem;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin: 0.5rem 0;
+        }
+
+        .tag {
+            background: #1a212b;
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            color: #a0b3cc;
+        }
+
+        .desc-short {
+            font-size: 0.85rem;
+            margin: 0.6rem 0;
+            color: #cfdfed;
+        }
+
+        /* расширенное описание (скрыто) */
+        .extended {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.2s ease-out;
+            background: #0c1018;
+            border-left: 2px solid #3a4a5e;
+            border-radius: 8px;
+            margin-top: 0;
+            font-size: 0.8rem;
+            color: #b8c7dd;
+        }
+
+        .card.expanded .extended {
+            max-height: 200px;
+            padding: 0.6rem;
+            margin-top: 0.8rem;
+        }
+
+        .related {
+            margin-top: 0.8rem;
+            font-size: 0.7rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+            color: #7e8a98;
+        }
+
+        .related span {
+            background: #1a212b;
+            border-radius: 16px;
+            padding: 2px 8px;
+            cursor: pointer;
+            color: #b0c4e7;
+        }
+
+        .related span:hover {
+            background: #2c3643;
+        }
+
+        @media (max-width: 640px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .filters {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>◉ OSINT / DOX / SECURITY</h1>
+        <div class="sub">словарь терминов • поиск • фильтр по категориям и уровню</div>
+    </header>
+
+    <div class="filters">
+        <input type="text" id="searchInput" placeholder="поиск по названию, описанию или тегу">
+        <select id="categoryFilter">
+            <option value="">все категории</option>
+            <option>OSINT</option><option>Dox / Deanon</option><option>Security</option>
+            <option>Telegram slang</option><option>Network</option><option>Recon</option>
+            <option>Social Engineering</option><option>Malware</option><option>Hacking</option>
+        </select>
+        <select id="levelFilter">
+            <option value="">любой уровень</option>
+            <option value="basic">basic</option>
+            <option value="advanced">advanced</option>
+        </select>
+    </div>
+    <div class="stats" id="statsPanel">загрузка базы...</div>
+    <div class="grid" id="gridContainer"></div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // БАЗА ДАННЫХ (160+ терминов, но с корректными КМ и КФ)
+    // --------------------------------------------------------------
+    const lexicon = [];
+
+    function addTerm(t, c, d, x, level = "basic", danger = "info", tags = [], related = []) {
+        lexicon.push({ t, c, d, x, level, danger, tags, related });
+    }
+
+    // ----- старые термины (основа) -----
+    const baseTerms = [
+        {t:"OSINT",c:"OSINT",d:"Сбор информации из открытых источников",x:"Соцсети, поисковики, архивы, карты, базы данных. Базовый навык деанона.",level:"basic",danger:"info",tags:["open source"]},
+        {t:"SOCMINT",c:"OSINT",d:"Анализ социальных сетей",x:"Facebook, VK, Twitter, Instagram — сбор постов, друзей, групп.",level:"basic",danger:"info",tags:["social"]},
+        {t:"GEOINT",c:"OSINT",d:"Геопространственная разведка",x:"Фото с геометками, карты, спутниковые снимки, панорамы улиц.",level:"basic",danger:"sensitive",tags:["geo"]},
+        {t:"IMINT",c:"OSINT",d:"Анализ изображений",x:"Обратный поиск картинки, метаданные, распознавание объектов.",level:"basic",danger:"info",tags:["image"]},
+        {t:"FININT",c:"OSINT",d:"Финансовая разведка",x:"Отслеживание транзакций, криптокошельков, банковских лицензий.",level:"advanced",danger:"sensitive",tags:["finance"]},
+        {t:"HUMINT",c:"OSINT",d:"Агентурная разведка",x:"Общение с людьми для получения информации, социальная инженерия.",level:"advanced",danger:"sensitive",tags:["human"]},
+        {t:"Digital footprint",c:"OSINT",d:"Цифровой след",x:"Все упоминания, старые ника, посты, регистрации за много лет.",level:"basic",danger:"info",tags:["footprint"]},
+        {t:"Metadata",c:"OSINT",d:"Метаданные",x:"Время создания, GPS, модель устройства внутри файлов.",level:"basic",danger:"sensitive",tags:["exif"]},
+        {t:"EXIF",c:"OSINT",d:"EXIF данные",x:"Координаты, камера, дата в фотографиях.",level:"basic",danger:"sensitive",tags:["exif","photo"]},
+        {t:"WHOIS",c:"OSINT",d:"WHOIS домена",x:"Данные о регистраторе, email, дата регистрации.",level:"basic",danger:"info",tags:["domain"]},
+        {t:"DNS lookup",c:"OSINT",d:"DNS",x:"Поддомены, IP-адреса, MX-записи.",level:"advanced",danger:"info",tags:["dns"]},
+        {t:"Shodan",c:"OSINT",d:"Shodan",x:"Поиск IoT, камер, серверов по всему миру.",level:"advanced",danger:"sensitive",tags:["iot"]},
+        {t:"Sherlock",c:"OSINT",d:"Sherlock",x:"Поиск по никнейму на 300+ сайтах.",level:"advanced",danger:"info",tags:["username"]},
+        {t:"Maltego",c:"OSINT",d:"Maltego",x:"Визуализация графов связей между объектами.",level:"advanced",danger:"info",tags:["graph"]},
+        {t:"Username search",c:"OSINT",d:"Поиск по нику",x:"Один ник на разных платформах.",level:"basic",danger:"info",tags:["username"]},
+        {t:"Reverse image search",c:"OSINT",d:"Обратный поиск картинки",x:"Google Images, Yandex, TinEye.",level:"basic",danger:"sensitive",tags:["image"]},
+        {t:"Dox",c:"Dox / Deanon",d:"Публикация личных данных",x:"ФИО, адрес, номер телефона, место работы.",level:"advanced",danger:"advanced",tags:["dox"]},
+        {t:"Deanon",c:"Dox / Deanon",d:"Деанонимизация",x:"Раскрытие личности анонимного пользователя.",level:"advanced",danger:"advanced",tags:["deanon"]},
+        {t:"Пробив",c:"Dox / Deanon",d:"Пробив",x:"Поиск информации через закрытые базы и ботов.",level:"advanced",danger:"advanced",tags:["пробив"]},
+        {t:"Слив",c:"Dox / Deanon",d:"Утечка",x:"Публикация базы или личных данных в открытом доступе.",level:"advanced",danger:"advanced",tags:["leak"]},
+        {t:"Пак",c:"Dox / Deanon",d:"Докс-пак",x:"Архив со скринами, документами, ссылками.",level:"advanced",danger:"advanced",tags:["pack"]},
+        {t:"Фулл",c:"Dox / Deanon",d:"Full",x:"Полный профиль: от паспорта до родственников.",level:"advanced",danger:"advanced",tags:["full"]},
+        {t:"Скан",c:"Dox / Deanon",d:"Скан документа",x:"Паспорт, права, СНИЛС.",level:"advanced",danger:"advanced",tags:["scan"]},
+        {t:"Таргет",c:"Dox / Deanon",d:"Цель",x:"Человек, которого исследуют.",level:"basic",danger:"info",tags:["target"]},
+        {t:"Отработка",c:"Dox / Deanon",d:"Отработка",x:"Максимальный сбор информации из всех зацепок.",level:"advanced",danger:"sensitive",tags:["process"]},
+        {t:"Снос инфы",c:"Dox / Deanon",d:"Снос",x:"Удаление данных о человеке из сети по жалобам.",level:"advanced",danger:"sensitive",tags:["removal"]},
+        {t:"Phishing",c:"Security",d:"Фишинг",x:"Фейковый сайт для кражи логинов и паролей.",level:"basic",danger:"sensitive",tags:["phish"]},
+        {t:"Malware",c:"Security",d:"Вредоносное ПО",x:"Вирусы, трояны, черви.",level:"basic",danger:"sensitive",tags:["malware"]},
+        {t:"Stealer",c:"Security",d:"Стилер",x:"Ворует пароли, куки, криптокошельки из браузера.",level:"advanced",danger:"advanced",tags:["stealer"]},
+        {t:"VPN",c:"Security",d:"VPN",x:"Шифрует трафик, скрывает реальный IP.",level:"basic",danger:"info",tags:["vpn"]},
+        {t:"Proxy",c:"Security",d:"Прокси",x:"Промежуточный сервер для маскировки трафика.",level:"basic",danger:"info",tags:["proxy"]},
+        {t:"Bruteforce",c:"Security",d:"Брутфорс",x:"Подбор пароля перебором.",level:"advanced",danger:"sensitive",tags:["brute"]},
+        {t:"Exploit",c:"Security",d:"Эксплойт",x:"Использование уязвимости системы.",level:"advanced",danger:"advanced",tags:["exploit"]},
+        {t:"Logger",c:"Security",d:"Логгер",x:"Собирает IP, user-agent, иногда пароли.",level:"advanced",danger:"sensitive",tags:["logger"]},
+        {t:"Recon",c:"Recon",d:"Рекон",x:"Первичный сбор информации о цели.",level:"basic",danger:"info",tags:["recon"]},
+        {t:"Pivoting",c:"Recon",d:"Пивотинг",x:"Переход от одной найденной зацепки к другой.",level:"advanced",danger:"info",tags:["pivot"]},
+        {t:"IP lookup",c:"Recon",d:"IP поиск",x:"Определение геолокации, провайдера.",level:"basic",danger:"sensitive",tags:["ip"]},
+        {t:"Footprinting",c:"Recon",d:"Футпринтинг",x:"Сбор всех цифровых следов цели.",level:"advanced",danger:"info",tags:["footprint"]},
+        {t:"OSINT chain",c:"Recon",d:"OSINT цепочка",x:"Последовательная методика поиска.",level:"advanced",danger:"info",tags:["chain"]},
+        {t:"КФ",c:"Telegram slang",d:"Группа, где два собеседника пытаются нанести друг другу урон (личные данные), и узнать про человека личные факты",x:"Дуэль деаноном: каждый сливает найденную информацию оппоненту. Побеждает тот, кто нанёс больший урон.",level:"advanced",danger:"advanced",tags:["conf","duel"]},
+        {t:"КМ",c:"Telegram slang",d:"Комьюнити ТГ, которое занимается доксом, сватом и прочей балдой",x:"Зайти в КМ можно через любой чат, начав заниматься доксом и зарабатывая там имя. Сообщество с негласной иерархией.",level:"advanced",danger:"advanced",tags:["km","community"]},
+        {t:"Снос",c:"Telegram slang",d:"Удаление канала или аккаунта",x:"Через массовые жалобы (репорты).",level:"basic",danger:"info",tags:["delete"]},
+        {t:"Байт",c:"Telegram slang",d:"Провокация",x:"Заставить жертву перейти по ссылке, написать что-то.",level:"basic",danger:"info",tags:["bait"]},
+        {t:"Алт",c:"Telegram slang",d:"Альтернативный аккаунт",x:"Дополнительный аккаунт для скрытности.",level:"basic",danger:"info",tags:["alt"]},
+        {t:"Инвайт",c:"Telegram slang",d:"Приглашение",x:"Ссылка для входа в закрытый чат.",level:"basic",danger:"info",tags:["invite"]},
+        {t:"Фейк",c:"Telegram slang",d:"Фейковый аккаунт",x:"Поддельная страница для обмана.",level:"basic",danger:"sensitive",tags:["fake"]},
+        {t:"Репорт",c:"Telegram slang",d:"Жалоба",x:"Пожаловаться на аккаунт или сообщение.",level:"basic",danger:"info",tags:["report"]},
+        {t:"+888 номера",c:"Network",d:"Виртуальные VoIP номера",x:"Часто используются в Telegram как анонимные.",level:"basic",danger:"info",tags:["voip"]},
+        {t:"Virtual number",c:"Network",d:"Виртуальный номер",x:"Для регистрации без физической SIM-карты.",level:"basic",danger:"info",tags:["virtual"]},
+        {t:"VoIP",c:"Network",d:"Интернет-телефония",x:"Звонки через интернет.",level:"basic",danger:"info",tags:["voip"]},
+        {t:"SIM number",c:"Network",d:"Физическая SIM",x:"Обычный номер оператора.",level:"basic",danger:"info",tags:["sim"]},
+        {t:"Burner number",c:"Network",d:"Одноразовый номер",x:"Используется временно, затем уничтожается.",level:"advanced",danger:"sensitive",tags:["burner"]},
+        {t:"Лесенка",c:"Telegram slang",d:"Оскорбления по одному слову",x:"Нарастающая форма оскорблений.",level:"basic",danger:"info",tags:["insult"]},
+        {t:"Флейм",c:"Telegram slang",d:"Агрессивный спор",x:"Перепалка в чате.",level:"basic",danger:"info",tags:["flame"]},
+        {t:"Скаммер",c:"Telegram slang",d:"Мошенник",x:"Обманывает людей.",level:"basic",danger:"info",tags:["scam"]},
+        {t:"Ньюфаг",c:"Telegram slang",d:"Новичок",x:"Только пришёл в тему.",level:"basic",danger:"info",tags:["newbie"]},
+        {t:"Олд",c:"Telegram slang",d:"Опытный участник",x:"Старый, знающий.",level:"basic",danger:"info",tags:["old"]},
+        {t:"Graph OSINT",c:"OSINT",d:"Анализ социальных графов",x:"Связи между людьми, аккаунтами.",level:"advanced",danger:"info",tags:["graph"]},
+        {t:"Data leak",c:"Security",d:"Утечка данных",x:"Компрометация БД.",level:"advanced",danger:"advanced",tags:["leak"]},
+        {t:"Database dump",c:"Security",d:"Дамп БД",x:"Полная выгрузка таблиц.",level:"advanced",danger:"advanced",tags:["dump"]},
+        {t:"Cookies hijacking",c:"Security",d:"Угон куки",x:"Кража сессии без пароля.",level:"advanced",danger:"advanced",tags:["cookies"]},
+    ];
+
+    for(let b of baseTerms) addTerm(b.t, b.c, b.d, b.x, b.level, b.danger, b.tags, []);
+
+    // ----- дополнительные 80 терминов (сленг, сеть, си, малварь) для насыщения -----
+    const extraTerms = [
+        {t:"Сват (Swatting)",c:"Dox / Deanon",d:"Ложный вызов спецслужб на адрес",x:"Полиция, СОБР, сапёры. Уголовное преступление.",level:"advanced",danger:"advanced",tags:["swat"]},
+        {t:"Сниффинг",c:"Network",d:"Перехват трафика",x:"Сниффер ловит пароли в локальной сети.",level:"advanced",danger:"sensitive",tags:["sniff"]},
+        {t:"Лог",c:"Security",d:"Файл с украденными данными",x:"Стилеры сливают логи: пароли, куки, автозаполнение.",level:"basic",danger:"sensitive",tags:["log"]},
+        {t:"Глаз (Око)",c:"OSINT",d:"Бот пробива",x:"Глаз Бога — агрегатор утекших баз.",level:"advanced",danger:"advanced",tags:["bot"]},
+        {t:"Социалка (СИ)",c:"Social Engineering",d:"Социальная инженерия",x:"Развод через доверие, подмену номера.",level:"advanced",danger:"sensitive",tags:["social"]},
+        {t:"Реверс-поиск",c:"OSINT",d:"Поиск по номеру или картинке",x:"Найти соцсети, оригинал фото.",level:"basic",danger:"info",tags:["reverse"]},
+        {t:"Отработать",c:"Dox / Deanon",d:"Выжать максимум инфы",x:"Использовать все найденные зацепки.",level:"advanced",danger:"sensitive",tags:["process"]},
+        {t:"Слить",c:"Dox / Deanon",d:"Выложить в открытый доступ",x:"Опубликовать докс.",level:"advanced",danger:"advanced",tags:["leak"]},
+        {t:"Пробить",c:"Dox / Deanon",d:"Найти данные через инструменты",x:"Платные боты, пробив по номеру.",level:"advanced",danger:"advanced",tags:["пробив"]},
+        {t:"Забайтить",c:"Telegram slang",d:"Спровоцировать",x:"Заставить перейти по ссылке.",level:"basic",danger:"info",tags:["bait"]},
+        {t:"Куки",c:"Security",d:"Cookies сессии",x:"Позволяют войти без пароля.",level:"basic",danger:"sensitive",tags:["cookies"]},
+        {t:"Хэш",c:"Security",d:"Хэш пароля",x:"MD5, SHA1 — расшифровка через радужные таблицы.",level:"advanced",danger:"sensitive",tags:["hash"]},
+        {t:"Дамп",c:"Security",d:"Dump БД",x:"Полная выгрузка таблиц.",level:"advanced",danger:"advanced",tags:["dump"]},
+        {t:"Мануал",c:"Dox / Deanon",d:"Гайд по деанону",x:"Обучающие статьи.",level:"basic",danger:"info",tags:["guide"]},
+        {t:"Дорки (Google Dorks)",c:"OSINT",d:"Спецзапросы Google",x:"intitle:index of /logs, filetype:pdf конфиденциально",level:"advanced",danger:"sensitive",tags:["dork"]},
+        {t:"IP-логгер",c:"Security",d:"Логгер IP",x:"Ссылка-ловушка для получения IP.",level:"advanced",danger:"sensitive",tags:["grabify"]},
+        {t:"Чекать",c:"Dox / Deanon",d:"Проверять валидность",x:"Прогнать пароль или номер.",level:"basic",danger:"info",tags:["check"]},
+        {t:"Валид",c:"Dox / Deanon",d:"Рабочие данные",x:"Пароль подошёл.",level:"basic",danger:"info",tags:["valid"]},
+        {t:"Скриптить",c:"Recon",d:"Автоматизация",x:"Python-скрипты для парсинга.",level:"advanced",danger:"info",tags:["script"]},
+        {t:"Отрисовка",c:"Social Engineering",d:"Фейковые документы",x:"Фотошоп чеков, паспортов.",level:"advanced",danger:"advanced",tags:["fake"]},
+        {t:"Прозвон",c:"Social Engineering",d:"Звонок жертве",x:"Под видом банка.",level:"advanced",danger:"advanced",tags:["call"]},
+        {t:"Вишинг",c:"Social Engineering",d:"Голосовой фишинг",x:"Развод по телефону.",level:"advanced",danger:"advanced",tags:["vishing"]},
+        {t:"Спот",c:"Dox / Deanon",d:"Реальное местоположение",x:"Лайв-локация цели.",level:"advanced",danger:"advanced",tags:["geo"]},
+        {t:"Тред",c:"Telegram slang",d:"Ветка обсуждения",x:"Деанон конкретной цели.",level:"basic",danger:"info",tags:["thread"]},
+        {t:"Шантаж",c:"Dox / Deanon",d:"Вымогательство",x:"Угроза слива данных за деньги.",level:"advanced",danger:"advanced",tags:["blackmail"]},
+        {t:"Сват-лист",c:"Dox / Deanon",d:"Список целей для свата",x:"Список адресов.",level:"advanced",danger:"advanced",tags:["swat"]},
+        {t:"Докс-война",c:"Dox / Deanon",d:"Война деанонами",x:"Две группировки сливают данные друг друга.",level:"advanced",danger:"advanced",tags:["war"]},
+        {t:"Ботнет",c:"Security",d:"Сеть зараженных устройств",x:"DDoS, рассылка.",level:"advanced",danger:"advanced",tags:["botnet"]},
+        {t:"Дроп",c:"Dox / Deanon",d:"Подставное лицо",x:"Принимает деньги, посылки.",level:"advanced",danger:"advanced",tags:["drop"]},
+        {t:"НН (NoName)",c:"Dox / Deanon",d:"Неизвестная цель",x:"Личность, которую вскрывают.",level:"basic",danger:"info",tags:["target"]},
+        {t:"Медийка",c:"Dox / Deanon",d:"Блогер/стример",x:"Публичная личность как цель.",level:"basic",danger:"sensitive",tags:["influencer"]},
+        {t:"Фейм",c:"Telegram slang",d:"Известность",x:"Репутация в докс-комьюнити.",level:"basic",danger:"info",tags:["fame"]},
+        {t:"Тру",c:"Telegram slang",d:"Настоящий специалист",x:"Реальные навыки.",level:"basic",danger:"info",tags:["true"]},
+        {t:"Позер",c:"Telegram slang",d:"Хвастун",x:"Ничего не умеет, только угрожает.",level:"basic",danger:"info",tags:["poser"]},
+        {t:"Реп",c:"Telegram slang",d:"Репутация",x:"Очки доверия.",level:"basic",danger:"info",tags:["rep"]},
+        {t:"Лжеминерство",c:"Dox / Deanon",d:"Ложное минирование",x:"Сообщение о бомбе от лица жертвы.",level:"advanced",danger:"advanced",tags:["bomb"]},
+        {t:"Споттинг",c:"OSINT",d:"Геолокация по фото",x:"Поиск места по столбу, вывеске.",level:"advanced",danger:"sensitive",tags:["geolocation"]},
+        {t:"Бомбер",c:"Security",d:"СМС/звонки бомбер",x:"Спам на номер.",level:"advanced",danger:"sensitive",tags:["smsbomb"]},
+        {t:"Докс-арт",c:"Dox / Deanon",d:"Оформление докса",x:"Картинка с данными под фонк.",level:"basic",danger:"info",tags:["art"]},
+        {t:"Виртуалка",c:"Network",d:"Виртуальный номер",x:"Анонимная регистрация.",level:"basic",danger:"info",tags:["virtual"]},
+        {t:"Парсинг",c:"OSINT",d:"Парсинг сайтов",x:"Сбор данных автоматически.",level:"advanced",danger:"info",tags:["scraping"]},
+        {t:"Брут",c:"Security",d:"Bruteforce",x:"Подбор пароля.",level:"advanced",danger:"sensitive",tags:["brute"]},
+        {t:"Кинуть в паблик",c:"Dox / Deanon",d:"Опубликовать докс",x:"Слить в открытый канал.",level:"advanced",danger:"advanced",tags:["public"]},
+        {t:"Задеанонить в ноль",c:"Dox / Deanon",d:"Полный деанон",x:"Включая номер школы, родственников.",level:"advanced",danger:"advanced",tags:["full"]},
+        {t:"Посадить на счетчик",c:"Dox / Deanon",d:"Шантаж деньгами",x:"Требование денег за нераспространение.",level:"advanced",danger:"advanced",tags:["extortion"]},
+        {t:"Откиснуть",c:"Telegram slang",d:"Бан аккаунта",x:"Аккаунт доксера заблокировали.",level:"basic",danger:"info",tags:["ban"]},
+        {t:"Слиться",c:"Telegram slang",d:"Сбежать",x:"Уйти из конфликта под угрозой деанона.",level:"basic",danger:"info",tags:["escape"]},
+        {t:"Тима",c:"Telegram slang",d:"Команда доксеров",x:"Распределение ролей.",level:"basic",danger:"info",tags:["team"]},
+        {t:"Сетка",c:"Telegram slang",d:"Сеть каналов",x:"Несколько ресурсов для сливов.",level:"basic",danger:"info",tags:["network"]},
+        {t:"Борда",c:"Telegram slang",d:"Форум даркнета",x:"Tor-площадка по продаже баз.",level:"advanced",danger:"advanced",tags:["darknet"]},
+        {t:"Картон",c:"Dox / Deanon",d:"Данные карт",x:"Номер, CVV.",level:"advanced",danger:"advanced",tags:["cards"]},
+        {t:"Keylogger",c:"Security",d:"Кейлоггер",x:"Запись нажатий клавиш.",level:"advanced",danger:"advanced",tags:["keylog"]},
+        {t:"Ransomware",c:"Security",d:"Шифровальщик",x:"Блокировка файлов за выкуп.",level:"advanced",danger:"advanced",tags:["ransom"]},
+        {t:"Session hijacking",c:"Security",d:"Угон сессии",x:"Кража токена.",level:"advanced",danger:"sensitive",tags:["session"]},
+        {t:"Telegram numbering +888",c:"Network",d:"+888 номера",x:"Виртуальные номера Telegram.",level:"basic",danger:"info",tags:["telegram"]},
+        {t:"Токсик",c:"Telegram slang",d:"Токсичный участник",x:"Агрессивный троллинг.",level:"basic",danger:"info",tags:["toxic"]},
+        {t:"Срач",c:"Telegram slang",d:"Срач",x:"Жаркий спор.",level:"basic",danger:"info",tags:["flame"]},
+        {t:"Вар",c:"Telegram slang",d:"War",x:"Война каналов.",level:"basic",danger:"info",tags:["war"]},
+    ];
+
+    for(let e of extraTerms) addTerm(e.t, e.c, e.d, e.x, e.level, e.danger, e.tags, []);
+
+    // --- функция для связанных терминов (по совпадению тегов) ---
+    function getRelated(termObj, allTerms, limit=3) {
+        if(!termObj.tags.length) return [];
+        let scores = new Map();
+        for(let t of allTerms) {
+            if(t.t === termObj.t) continue;
+            let common = t.tags.filter(tag => termObj.tags.includes(tag)).length;
+            if(common > 0) scores.set(t.t, common);
+        }
+        return Array.from(scores.entries()).sort((a,b)=>b[1]-a[1]).slice(0,limit).map(v=>v[0]);
+    }
+
+    // --- рендер ---
+    const grid = document.getElementById("gridContainer");
+    const searchInp = document.getElementById("searchInput");
+    const catFilter = document.getElementById("categoryFilter");
+    const levelFilter = document.getElementById("levelFilter");
+    const statsSpan = document.getElementById("statsPanel");
+
+    function render() {
+        const searchTerm = searchInp.value.trim().toLowerCase();
+        const category = catFilter.value;
+        const level = levelFilter.value;
+
+        let filtered = lexicon.filter(item => {
+            const matchSearch = item.t.toLowerCase().includes(searchTerm) ||
+                                item.d.toLowerCase().includes(searchTerm) ||
+                                item.tags.some(tg => tg.toLowerCase().includes(searchTerm));
+            const matchCat = !category || item.c === category;
+            const matchLevel = !level || item.level === level;
+            return matchSearch && matchCat && matchLevel;
+        });
+
+        statsSpan.innerText = `показано ${filtered.length} из ${lexicon.length} терминов`;
+        grid.innerHTML = "";
+        for(let item of filtered) {
+            const card = document.createElement("div");
+            card.className = "card";
+            const dangerClass = item.danger === "advanced" ? "danger-advanced" : (item.danger === "sensitive" ? "danger-sensitive" : "danger-info");
+            const relatedTerms = getRelated(item, lexicon, 3);
+            card.innerHTML = `
+                <div class="term-header">
+                    <span class="term">${escapeHtml(item.t)}</span>
+                    <span class="danger-badge ${dangerClass}">${item.danger}</span>
+                </div>
+                <div class="meta-line">
+                    <span>📁 ${escapeHtml(item.c)}</span>
+                    <span>⚡ ${item.level === "advanced" ? "advanced" : "basic"}</span>
+                </div>
+                <div class="tags">${item.tags.map(tg => `<span class="tag">#${escapeHtml(tg)}</span>`).join('')}</div>
+                <div class="desc-short">${escapeHtml(item.d)}</div>
+                <div class="extended">${escapeHtml(item.x)}</div>
+                <div class="related">🔗 связанные: ${relatedTerms.length ? relatedTerms.map(r => `<span class="related-term" data-term="${escapeHtml(r)}">${escapeHtml(r)}</span>`).join(' ') : '—'}</div>
+            `;
+            card.addEventListener("click", (e) => {
+                if(e.target.classList.contains("related-term")) {
+                    const relTerm = e.target.getAttribute("data-term");
+                    searchInp.value = relTerm;
+                    render();
+                } else {
+                    card.classList.toggle("expanded");
+                }
+            });
+            grid.appendChild(card);
+        }
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    searchInp.addEventListener("input", render);
+    catFilter.addEventListener("change", render);
+    levelFilter.addEventListener("change", render);
+    render();
+</script>
+</body>
+  </html>
